@@ -16,6 +16,30 @@
 <meta property="og:description" content="{{ description or site.description }}">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="{{ site.url }}/assets/img/portrait.jpg">
+<meta property="og:image:width" content="560">
+<meta property="og:image:height" content="560">
+<meta property="og:image:alt" content="Portrait of {{ site.name }}">
+{% if page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.name | dump | safe }},
+  "jobTitle": {{ site.role | dump | safe }},
+  "description": {{ site.description | dump | safe }},
+  "url": {{ (site.url + "/") | dump | safe }},
+  "image": {{ (site.url + "/assets/img/portrait.jpg") | dump | safe }},
+  "email": {{ ("mailto:" + site.email) | dump | safe }},
+  "affiliation": [
+    {"@type": "CollegeOrUniversity", "name": {{ site.university | dump | safe }}, "url": "https://www.ox.ac.uk/"},
+    {"@type": "Organization", "name": {{ (site.college + ", Oxford") | dump | safe }}, "url": {{ site.collegeUrl | dump | safe }}},
+    {"@type": "Organization", "name": {{ site.centre | dump | safe }}, "url": {{ site.centreUrl | dump | safe }}}
+  ],
+  "sameAs": [{{ site.orcid | dump | safe }}, {{ site.scholar | dump | safe }}, {{ site.github | dump | safe }}]
+}
+</script>
+{% endif %}
 
 <link rel="icon" href="{{ '/assets/img/favicon.svg' | url }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -507,7 +507,8 @@ details.bib summary{font-family:var(--mono);font-size:.66rem;letter-spacing:.06e
 details.bib summary::-webkit-details-marker{display:none}
 details.bib[open] summary{background:var(--navy);color:#fff;border-color:var(--navy)}
 details.bib pre{margin:.7rem 0 0;background:#0f2438;color:#cfe3f5;border-radius:4px;
-  padding:.9rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.72rem;line-height:1.5}
+  padding:.9rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.72rem;line-height:1.5;
+  white-space:pre-wrap;overflow-wrap:anywhere}  /* wrap long lines (abstracts) instead of widening the page */
 /* A prize the paper has won. Coral rule, to read as distinct from the gold of
    the coverage line directly beneath it. */
 .pub__award{font-size:.82rem;line-height:1.5;color:var(--slate);

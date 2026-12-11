@@ -88,6 +88,19 @@ abstracts === expectedAbs
 bibtex === expectedBib
   ? pass(`${bibtex} BibTeX blocks`)
   : fail(`expected ${expectedBib} BibTeX blocks, rendered ${bibtex}`);
+// BibTeX blocks hold only real bibliographic fields, with no HTML left in them
+{
+  const blocks = [...research.matchAll(/<details class="bib">[\s\S]*?<\/details>/g)].map((m) => m[0]);
+  const siteOnly = blocks.filter((b) =>
+    /^\s*(abbr|bibtex_show|selected|html|pdf|theme|link\d|coverage\d|award\d|cv_note\d|cv_section)\w*\s*=/m.test(b));
+  const html = blocks.filter((b) => /&lt;\/?[a-z]/i.test(b));
+  siteOnly.length === 0
+    ? pass("BibTeX blocks free of site-only fields")
+    : fail(`${siteOnly.length} BibTeX blocks still show site-only fields`);
+  html.length === 0
+    ? pass("BibTeX blocks free of HTML")
+    : fail(`${html.length} BibTeX blocks still contain HTML tags`);
+}
 
 for (const needle of [
   "Consequences of the Black Sea Slave Trade",

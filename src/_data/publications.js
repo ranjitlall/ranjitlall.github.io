@@ -72,6 +72,49 @@ function parseBib(text) {
   return entries;
 }
 
+// The "BibTeX" toggle shows a cleaned copy of the entry: fields that exist only
+// for this website (badges, links, strand tags, CV notes...) are dropped, and
+// HTML such as <em> becomes LaTeX, so it pastes cleanly into a reference manager.
+const SITE_ONLY = /^(abbr|bibtex_show|selected|html|html_label|pdf|theme|link\d(_label)?|coverage\d(_label)?|award\d(_url)?|cv_note\d|cv_section)$/;
+
+function cleanBibtex(e) {
+  const body = e.raw.slice(e.raw.indexOf(",") + 1, e.raw.lastIndexOf("}"));
+  const kept = [];
+  let i = 0;
+  while (i < body.length) {
+    const eq = body.indexOf("=", i);
+    if (eq === -1) break;
+    const name = body.slice(i, eq).replace(/^[\s,]+|[\s,]+$/g, "");
+    let j = eq + 1;
+    while (j < body.length && /\s/.test(body[j])) j++;
+    let value;
+    if (body[j] === "{") {
+      let depth = 1;
+      const start = ++j;
+      while (j < body.length && depth > 0) {
+        if (body[j] === "{") depth++;
+        else if (body[j] === "}") depth--;
+        j++;
+      }
+      value = `{${body.slice(start, j - 1)}}`;
+    } else {
+      const start = j;
+      while (j < body.length && body[j] !== ",") j++;
+      value = body.slice(start, j).trim();
+    }
+    if (name && !SITE_ONLY.test(name.toLowerCase())) {
+      value = value
+        .replace(/\s+/g, " ")
+        .replace(/<(em|i)>(.*?)<\/\1>/g, "\\emph{$2}")
+        .replace(/<[^>]+>/g, "");
+      kept.push(`  ${name}=${value}`);
+    }
+    while (j < body.length && body[j] !== ",") j++;
+    i = j + 1;
+  }
+  return `@${e.type}{${e.key},\n${kept.join(",\n")}\n}`;
+}
+
 function parseFields(body) {
   const fields = {};
   let i = 0;
@@ -243,7 +286,7 @@ function load(file) {
       url: f.url || "",
       selected: f.selected === "true",
       showBibtex: f.bibtex_show === "true",
-      bibtex: e.raw,
+      bibtex: cleanBibtex(e),
       // the CV page's version of the entry, and the lines listed beneath it
       cv: cvCitation(e.type, f, splitAuthors(f.author), ""),
       cvNotes: [
