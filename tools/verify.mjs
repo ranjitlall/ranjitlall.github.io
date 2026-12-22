@@ -88,6 +88,15 @@ abstracts === expectedAbs
 bibtex === expectedBib
   ? pass(`${bibtex} BibTeX blocks`)
   : fail(`expected ${expectedBib} BibTeX blocks, rendered ${bibtex}`);
+// no two entries share an abstract (one was once pasted into the wrong entry)
+{
+  const abs = [...research.matchAll(/<details class="abs">([\s\S]*?)<\/details>/g)]
+    .map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200));
+  const dupes = abs.filter((a, i) => abs.indexOf(a) !== i);
+  dupes.length === 0
+    ? pass("every abstract is different")
+    : fail(`${dupes.length} abstract(s) appear on more than one entry`);
+}
 // BibTeX blocks hold only real bibliographic fields, with no HTML left in them
 {
   const blocks = [...research.matchAll(/<details class="bib">[\s\S]*?<\/details>/g)].map((m) => m[0]);
